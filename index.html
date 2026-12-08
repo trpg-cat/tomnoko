@@ -426,7 +426,7 @@
          ステージの高さは .color-bar の予約分で固定されるので、選択が
          切り替わっても白枠は上下しない */
       .color-stage { position: relative; }
-      .color-stage .color-random { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1; }
+      .color-stage .color-random { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1; width: 68px; height: 68px; box-sizing: border-box; padding: 0; border-radius: 50%; }
       .color-leader {
         position: absolute;
         inset: 0;
@@ -8206,54 +8206,26 @@
           var rad = (item._midDeg - 90) * Math.PI / 180;
           var dx = Math.cos(rad), dy = Math.sin(rad);
           var right = dx >= 0;
-          var sideRoom = (sr.width - dr.width) / 2;
-          var lineLen = Math.max(10, Math.min(34, sideRoom * 0.4));
-          var p1x = cx + dx * rOut, p1y = cy + dy * rOut;
-          var p2x = cx + dx * (rOut + lineLen * 0.45), p2y = cy + dy * (rOut + lineLen * 0.45);
-          var p3x = cx + (right ? 1 : -1) * (rOut + lineLen);
-          var p3y = Math.max(18, Math.min(sr.height - 18, p2y));
-          leaderEl.setAttribute("viewBox", "0 0 " + sr.width.toFixed(1) + " " + sr.height.toFixed(1));
-          leaderLine.setAttribute("points",
-            p1x.toFixed(1) + "," + p1y.toFixed(1) + " " +
-            p2x.toFixed(1) + "," + p2y.toFixed(1) + " " +
-            p3x.toFixed(1) + "," + p3y.toFixed(1));
-          leaderDot.setAttribute("cx", p1x.toFixed(1));
-          leaderDot.setAttribute("cy", p1y.toFixed(1));
+          var radius = dr.width * (DR_IN + DR_OUT) / 400;
+          var px = cx + dx * radius, py = cy + dy * radius;
+          leaderEl.setAttribute("viewBox", "0 0 " + sr.width + " " + sr.height);
+          leaderDot.setAttribute("cx", px);
+          leaderDot.setAttribute("cy", py);
           leaderDot.setAttribute("fill", item.color);
           calloutDot.style.background = item.color;
           calloutName.textContent = dataName(item.e);
           calloutMeta.textContent = item.color.toUpperCase() + "（" + famName(item.info.fam) + "）";
           calloutEl.classList.toggle("is-left", !right);
-          calloutEl.style.top = p3y.toFixed(1) + "px";
-          if (right) {
-            calloutEl.style.left = (p3x + 8).toFixed(1) + "px";
-            calloutEl.style.right = "auto";
-            calloutEl.style.maxWidth = Math.max(56, sr.width - p3x - 8) + "px";
-          } else {
-            calloutEl.style.right = (sr.width - p3x + 8).toFixed(1) + "px";
-            calloutEl.style.left = "auto";
-            calloutEl.style.maxWidth = Math.max(56, p3x - 8) + "px";
-          }
-          if (window.matchMedia("(max-width: 520px)").matches) {
-            calloutEl.hidden = false;
-            calloutEl.classList.remove("is-left");
-            calloutEl.style.maxWidth = Math.min(sr.width - 12, dr.width * 0.8) + "px";
-            calloutEl.style.right = "auto";
-            var box = calloutEl.getBoundingClientRect();
-            var halfWidth = box.width / 2;
-            var labelX = Math.max(halfWidth, Math.min(sr.width - halfWidth, cx + dx * (rOut + 16)));
-            var above = dy < 0;
-            var edgeY = cy + (above ? -1 : 1) * (rOut + 4);
-            var labelY = above ? Math.max(box.height / 2, edgeY - box.height / 2)
-                               : Math.min(sr.height - box.height / 2, edgeY + box.height / 2);
-            calloutEl.style.left = (labelX - halfWidth) + "px";
-            calloutEl.style.top = labelY + "px";
-            var bendX = cx + dx * (rOut + 9);
-            var bendY = cy + dy * (rOut + 9);
-            var endY = labelY + (above ? 1 : -1) * box.height / 2;
-            leaderLine.setAttribute("points", [[p1x,p1y],[bendX,bendY],[bendX,endY],[labelX,endY]]
-              .map(function (point) { return point.join(","); }).join(" "));
-          }
+          calloutEl.style.right = "auto";
+          calloutEl.style.maxWidth = Math.min(sr.width - 12, dr.width * 0.78) + "px";
+          calloutEl.hidden = false;
+          var box = calloutEl.getBoundingClientRect();
+          var hw = box.width / 2, hh = box.height / 2;
+          var lx = Math.max(hw, Math.min(sr.width - hw, cx + dx * (rOut + 4 + hw * 0.45)));
+          var ly = Math.max(hh, Math.min(sr.height - hh, cy + dy * (rOut + 4 + hh * 0.45)));
+          calloutEl.style.left = (lx - hw) + "px";
+          calloutEl.style.top = ly + "px";
+          leaderLine.setAttribute("points", px + "," + py + " " + lx + "," + ly);
           leaderEl.removeAttribute("hidden");
           calloutEl.hidden = false;
         }
@@ -8349,7 +8321,7 @@
           // カーソルを当てただけの選択は、押して固定するまでの
           // プレビュー。固定したあとは、カーソルを動かしただけでは
           // 選択は動かない
-          st.addEventListener("mouseenter", function () { if (!pinnedItem) activate(st, item); });
+          st.addEventListener("mouseenter", function () { if (!pinnedItem && !spinFrame) activate(st, item); });
           // キーボードのフォーカスは明示的な選択なので、固定も合わせる
           st.addEventListener("focus", function () { pinSelection(st, item); });
           // タップ（クリック）では詳細へ飛ばず、その位置で選択を
@@ -8365,9 +8337,18 @@
         });
         bar.appendChild(donut);
         var randomButton = document.getElementById("colorRandom");
+        var spinDot = document.createElementNS(SVGNS, "circle");
+        spinDot.setAttribute("r", "3");
+        spinDot.setAttribute("stroke", "white");
+        spinDot.setAttribute("stroke-width", "1");
+        spinDot.setAttribute("pointer-events", "none");
+        spinDot.setAttribute("aria-hidden", "true");
+        spinDot.style.display = "none";
+        donut.appendChild(spinDot);
         var spinFrame = 0;
         randomButton.disabled = !items.length;
         function stopSpin() {
+          spinDot.style.display = "none";
           cancelAnimationFrame(spinFrame);
           spinFrame = 0;
           calloutEl.removeAttribute("aria-busy");
@@ -8382,6 +8363,9 @@
             pinSelection(winner.stripe, winner);
             return;
           }
+          unpinSelection();
+          donut.appendChild(spinDot);
+          spinDot.style.display = "";
           var started = performance.now();
           calloutEl.setAttribute("aria-busy", "true");
           function tick(now) {
@@ -8391,9 +8375,12 @@
               pinSelection(winner.stripe, winner);
               return;
             }
-            var offset = Math.floor(distance * (1 - Math.pow(1 - progress, 2)));
-            var item = items[(start + offset) % items.length];
-            if (item !== activeItem) activate(item.stripe, item);
+            var position = start + distance * (1 - Math.pow(1 - progress, 2));
+            var angle = ((position + 0.5) / items.length * 2 - 0.5) * Math.PI;
+            var radius = (DR_IN + DR_OUT) / 2;
+            spinDot.setAttribute("cx", 100 + Math.cos(angle) * radius);
+            spinDot.setAttribute("cy", 100 + Math.sin(angle) * radius);
+            spinDot.setAttribute("fill", items[Math.round(position) % items.length].color);
             spinFrame = requestAnimationFrame(tick);
           }
           spinFrame = requestAnimationFrame(tick);
