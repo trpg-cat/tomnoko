@@ -181,7 +181,7 @@ export default {
         character_name = excluded.character_name, total = character_likes.total + 1`).bind(id, name)
     ]);
     if (!env.DISCORD_WEBHOOK_URL) return reply(503);
-    const payload = JSON.stringify({ content: name + "にいいねが届きました！😊", allowed_mentions: { parse: [] } });
+    const payload = JSON.stringify({ content: name + "にいいねが届きました！うれしい！😊", allowed_mentions: { parse: [] } });
     const send = () => fetch(env.DISCORD_WEBHOOK_URL, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: payload
     });
