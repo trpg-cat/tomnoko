@@ -426,6 +426,7 @@
          ステージの高さは .color-bar の予約分で固定されるので、選択が
          切り替わっても白枠は上下しない */
       .color-stage { position: relative; }
+      .color-stage .color-random { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1; }
       .color-leader {
         position: absolute;
         inset: 0;
@@ -542,6 +543,7 @@
         .color-donut { width: min(300px, 68vw); }
       }
       @media (max-width: 520px) {
+        .color-stage { padding-block: 48px; }
         .color-bar { height: min(300px, 72vw); }
         .color-donut { width: min(300px, 72vw); max-width: 100%; }
         .color-stage .color-callout {
@@ -2730,6 +2732,7 @@
       <section class="color-panel" aria-label="イメージカラーの分布">
         <div class="color-stage" id="colorStage">
           <div class="color-bar" id="colorBar"></div>
+          <button type="button" id="colorRandom" class="pill-btn color-random">ランダム</button>
           <svg class="color-leader" id="colorLeader" aria-hidden="true" focusable="false" hidden><polyline id="colorLeaderLine" fill="none" points=""/><circle id="colorLeaderDot" r="3" cx="0" cy="0"/></svg>
           <div class="color-callout" id="colorCallout" aria-live="polite" hidden><span class="cc-line1"><span class="cc-dot" id="colorCalloutDot"></span><b class="cc-name" id="colorCalloutName"></b></span><span class="cc-meta" id="colorCalloutMeta"></span></div>
         </div>
@@ -8090,6 +8093,7 @@
         // されて未選択の初期状態に戻る（トグル式）
         var pinnedItem = null;
         function pinSelection(stripe, item) {
+          if (spinFrame) stopSpin();
           pinnedItem = item;
           if (bar) bar.classList.add("has-pin");
           activate(stripe, item);
@@ -8236,14 +8240,19 @@
             calloutEl.style.maxWidth = Math.min(sr.width - 12, dr.width * 0.8) + "px";
             calloutEl.style.right = "auto";
             var box = calloutEl.getBoundingClientRect();
-            var labelX = cx - box.width / 2;
-            var halfH = box.height / 2;
-            var labelY = Math.max(halfH, Math.min(sr.height - halfH, cy + dy * rOut * 0.20));
-            calloutEl.style.left = labelX + "px";
+            var halfWidth = box.width / 2;
+            var labelX = Math.max(halfWidth, Math.min(sr.width - halfWidth, cx + dx * (rOut + 16)));
+            var above = dy < 0;
+            var edgeY = cy + (above ? -1 : 1) * (rOut + 4);
+            var labelY = above ? Math.max(box.height / 2, edgeY - box.height / 2)
+                               : Math.min(sr.height - box.height / 2, edgeY + box.height / 2);
+            calloutEl.style.left = (labelX - halfWidth) + "px";
             calloutEl.style.top = labelY + "px";
-            var scale = 1 / Math.max(Math.abs(p1x - cx) / (box.width / 2), Math.abs(p1y - labelY) / halfH);
-            leaderLine.setAttribute("points", p1x + "," + p1y + " " +
-              (cx + (p1x - cx) * scale) + "," + (labelY + (p1y - labelY) * scale));
+            var bendX = cx + dx * (rOut + 9);
+            var bendY = cy + dy * (rOut + 9);
+            var endY = labelY + (above ? 1 : -1) * box.height / 2;
+            leaderLine.setAttribute("points", [[p1x,p1y],[bendX,bendY],[bendX,endY],[labelX,endY]]
+              .map(function (point) { return point.join(","); }).join(" "));
           }
           leaderEl.removeAttribute("hidden");
           calloutEl.hidden = false;
@@ -8355,6 +8364,40 @@
           donut.appendChild(st);
         });
         bar.appendChild(donut);
+        var randomButton = document.getElementById("colorRandom");
+        var spinFrame = 0;
+        randomButton.disabled = !items.length;
+        function stopSpin() {
+          cancelAnimationFrame(spinFrame);
+          spinFrame = 0;
+          calloutEl.removeAttribute("aria-busy");
+        }
+        randomButton.addEventListener("click", function () {
+          if (spinFrame || !items.length) return;
+          var target = Math.floor(Math.random() * items.length);
+          var start = Math.max(0, items.indexOf(activeItem));
+          var distance = items.length + (target - start + items.length) % items.length;
+          var winner = items[target];
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            pinSelection(winner.stripe, winner);
+            return;
+          }
+          var started = performance.now();
+          calloutEl.setAttribute("aria-busy", "true");
+          function tick(now) {
+            var progress = Math.min(1, (now - started) / 2100);
+            if (progress === 1) {
+              stopSpin();
+              pinSelection(winner.stripe, winner);
+              return;
+            }
+            var offset = Math.floor(distance * (1 - Math.pow(1 - progress, 2)));
+            var item = items[(start + offset) % items.length];
+            if (item !== activeItem) activate(item.stripe, item);
+            spinFrame = requestAnimationFrame(tick);
+          }
+          spinFrame = requestAnimationFrame(tick);
+        });
         // 押しながらなぞる（ドラッグ／スワイプ）と、指やカーソルの下に
         // ある色に合わせてラベルが次々切り替わる（PC のホバーと
         // 同じ感覚）。なぞっている間に詳細へ飛ぶことはない
