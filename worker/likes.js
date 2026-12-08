@@ -167,10 +167,21 @@ export default {
     if (new URL(request.url).pathname !== "/like") return new Response(null, { status: 404 });
     const reply = status => new Response(null, { status, headers: { "Access-Control-Allow-Origin": origin, "Vary": "Origin" } });
     if (request.method !== "POST") return reply(405);
-    const name = names.get(new URL(request.url).searchParams.get("id"));
+    const id = new URL(request.url).searchParams.get("id");
+    const name = names.get(id);
     if (!name) return reply(400);
+    if (!env.DB) return reply(503);
+    // 初回に集計表を作成し、同時に届いたいいねも1件ずつ加算する。
+    await env.DB.batch([
+      env.DB.prepare(`CREATE TABLE IF NOT EXISTS character_likes (
+        character_id TEXT PRIMARY KEY, character_name TEXT NOT NULL, total INTEGER NOT NULL
+      )`),
+      env.DB.prepare(`INSERT INTO character_likes (character_id, character_name, total)
+        VALUES (?, ?, 1) ON CONFLICT(character_id) DO UPDATE SET
+        character_name = excluded.character_name, total = character_likes.total + 1`).bind(id, name)
+    ]);
     if (!env.DISCORD_WEBHOOK_URL) return reply(503);
-    const payload = JSON.stringify({ content: "♡ " + name + " にいいねが届きました！", allowed_mentions: { parse: [] } });
+    const payload = JSON.stringify({ content: name + "にいいねが届きました！😊", allowed_mentions: { parse: [] } });
     const send = () => fetch(env.DISCORD_WEBHOOK_URL, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: payload
     });
