@@ -7429,6 +7429,16 @@
       function fillDetail(e) {
         currentDetailExplorer = e;
         var img = document.getElementById("detailImg");
+        // 前の立ち絵を残さず、読み込みと再試行をキャラクターごとに分ける。
+        if (img.dataset.explorerId !== e.id) {
+          var nextImg = document.createElement("img");
+          nextImg.id = "detailImg";
+          nextImg.alt = "";
+          nextImg.dataset.explorerId = e.id;
+          img.removeAttribute("data-rtok");
+          img.parentNode.replaceChild(nextImg, img);
+          img = nextImg;
+        }
         // 詳細の写真は、スマホ表示（640px以下）でもデスクトップと
         // 同じメイン（全身）画像を使う。当初はスマホだけ顔アイコン
         // 画像に切り替えていたが、実物を見た本人の見直しで取りやめた
@@ -7445,7 +7455,7 @@
         detailLikeId = e.id;
         if (detailLikeBtn) detailLikeBtn.setAttribute("aria-label", e.name + "にいいね");
         paintLike(detailLikeBtn, LikeStore.getState(e.id));
-        img.src = detailSrc(detailImgSrc);
+        if (detailImgSrc) img.src = detailSrc(detailImgSrc);
         img.setAttribute("data-orig", detailImgSrc);
         img.removeAttribute("data-fb");
         // 画像読み込み失敗時のリトライ状態も前の人から持ち越さない
