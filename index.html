@@ -6142,6 +6142,11 @@
       function toggleLike(id, btn) {
         var st = LikeStore.toggle(id);
         refreshLikes(id);
+        if (st.liked) {
+          fetch("https://uchinoko-likes.tom-inc30.workers.dev/like?id=" + encodeURIComponent(id), {
+            method: "POST", credentials: "omit", referrerPolicy: "no-referrer", keepalive: true
+          }).catch(function () { /* 通信できない場合も、この端末のいいねは保持する。 */ });
+        }
         if (btn && st.liked) {
           // 弾むアニメーションを再生し直すため、一度外してから付け直す
           btn.classList.remove("pop");
