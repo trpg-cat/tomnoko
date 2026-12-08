@@ -542,9 +542,22 @@
         .color-donut { width: min(300px, 68vw); }
       }
       @media (max-width: 520px) {
-        .color-stage { margin: 0 -20px; }
-        .color-bar { height: min(220px, 54vw); }
-        .color-donut { width: min(220px, 54vw); }
+        .color-stage {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+          gap: 12px;
+          align-items: center;
+        }
+        .color-bar { height: auto; aspect-ratio: 1; }
+        .color-donut { width: 100%; }
+        .color-stage .color-callout {
+          position: static;
+          transform: none;
+          max-width: none !important; /* PC用のインライン幅を解除 */
+          text-align: left;
+        }
+        .color-callout.is-left .cc-line1 { flex-direction: row; }
+        .color-leader polyline { display: none; }
         .color-callout .cc-name { font-size: 13px; }
       }
       @media (max-width: 480px) {
