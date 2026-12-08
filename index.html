@@ -542,22 +542,18 @@
         .color-donut { width: min(300px, 68vw); }
       }
       @media (max-width: 520px) {
-        .color-stage {
-          display: grid;
-          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-          gap: 12px;
-          align-items: center;
-        }
-        .color-bar { height: auto; aspect-ratio: 1; }
-        .color-donut { width: 100%; }
+        .color-bar { height: min(300px, 72vw); }
+        .color-donut { width: min(300px, 72vw); max-width: 100%; }
         .color-stage .color-callout {
-          position: static;
-          transform: none;
-          max-width: none !important; /* PC用のインライン幅を解除 */
-          text-align: left;
+          box-sizing: border-box;
+          width: max-content;
+          padding: 5px 9px;
+          border-radius: 8px;
+          background: var(--panel);
+          box-shadow: var(--shadow);
+          text-align: center;
         }
-        .color-callout.is-left .cc-line1 { flex-direction: row; }
-        .color-leader polyline { display: none; }
+        .color-callout .cc-line1 { justify-content: center; }
         .color-callout .cc-name { font-size: 13px; }
       }
       @media (max-width: 480px) {
@@ -8233,6 +8229,21 @@
             calloutEl.style.right = (sr.width - p3x + 8).toFixed(1) + "px";
             calloutEl.style.left = "auto";
             calloutEl.style.maxWidth = Math.max(56, p3x - 8) + "px";
+          }
+          if (window.matchMedia("(max-width: 520px)").matches) {
+            calloutEl.hidden = false;
+            calloutEl.classList.remove("is-left");
+            calloutEl.style.maxWidth = Math.min(sr.width - 12, dr.width * 0.8) + "px";
+            calloutEl.style.right = "auto";
+            var box = calloutEl.getBoundingClientRect();
+            var labelX = cx - box.width / 2;
+            var halfH = box.height / 2;
+            var labelY = Math.max(halfH, Math.min(sr.height - halfH, cy + dy * rOut * 0.20));
+            calloutEl.style.left = labelX + "px";
+            calloutEl.style.top = labelY + "px";
+            var scale = 1 / Math.max(Math.abs(p1x - cx) / (box.width / 2), Math.abs(p1y - labelY) / halfH);
+            leaderLine.setAttribute("points", p1x + "," + p1y + " " +
+              (cx + (p1x - cx) * scale) + "," + (labelY + (p1y - labelY) * scale));
           }
           leaderEl.removeAttribute("hidden");
           calloutEl.hidden = false;
