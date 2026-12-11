@@ -619,6 +619,18 @@
         pointer-events: none;
         transform: translateY(-50%);
         line-height: 1.45;
+        /* ラベルは白地の囲み（白枠）で出す：円環や背景の上に文字を
+           そのまま置くと色が重なって読みにくいため、パネルと同じ
+           白地＋細い枠＋控えめな影を下地に敷く。全幅で効かせ、
+           狭い画面用の指定（下のメディアクエリ）はその上書きに
+           とどめる。位置決めは描画後の実寸で測るので、余白を
+           足しても引き出し線との位置関係は崩れない */
+        box-sizing: border-box;
+        padding: 6px 10px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        box-shadow: var(--shadow);
       }
       .color-callout .cc-line1 {
         display: flex;
