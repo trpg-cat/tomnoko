@@ -15508,6 +15508,23 @@
           explorers: [
             { name: "尾花 朔/萱野 結十", kana: "おばな さく／かやの ゆいと", bday: "9月29日", occ: "刑事", sex: "男", color: "#858954", images: { main: "assets/portrait-saku.png", icon: "assets/icon-saku.png" }, scenario: "OTHEllO - the Dee of Nara -", firstIsSession: true, first: "2025-09-14", sessions: 2, linkType: "motif", flowerNote: "誕生花ではなく、モチーフの花", flowerId: "fl087", motifFlowerId: "fl133", spoiler: "OTHEllO", spoilerKey: "尾花 望||尾花 朔/萱野 結十" },
           ]
+        },
+        {
+          // 2026-12-13追加：小泉 撫子の誕生花として登録（本人の指示で、
+          // 当初大和と同じだったキンギョソウから撫子へ変更。通常の
+          // 誕生花の紐づけ）。写真はカワラナデシコ（Dianthus superbus）
+          id: "fl134", name: "撫子", kana: "ナデシコ",
+          bloom: [6, 10],
+          sci: "Dianthus superbus", family: "ナデシコ科ナデシコ属",
+          img: "assets/flower-nadeshiko.jpg", alt: "撫子の花。花びらの先が糸のように細かく裂けた、淡い紅紫色の花が集まって咲いている。",
+          aliases: [{ t: "河原撫子", k: "カワラナデシコ" }, { t: "大和撫子", k: "ヤマトナデシコ" }],
+          bday: "7月14日", bdayAlt: "7月22日・7月28日・9月4日とするカレンダーもある",
+          kotoba: ["純愛", "貞節", "大胆", "無邪気"],
+          desc: "夏から秋に、花びらの先が糸のように細かく裂けた淡い紅紫色の花を咲かせる多年草です。名は、撫でたくなるほど可憐な花姿に由来するとされ、秋の七草のひとつにも数えられます。その可憐な姿から、理想の女性像を表す「大和撫子」の言葉でも知られます。",
+          credit: { by: "Robert Flogaus-Faust", lic: "CC BY 4.0", url: "https://commons.wikimedia.org/wiki/File:Dianthus_superbus_2_RF.jpg" },
+          explorers: [
+            { name: "小泉 撫子", kana: "こいずみ なでしこ", occ: "令嬢", sex: "女", color: "#c166f3", img: "assets/portrait-nadeshiko.png" },
+          ]
         }
       ];
 
@@ -16383,9 +16400,12 @@
         // プロフィールは性別とイメージカラー以外は小泉 大和に準じる。
         // イメージカラーは大和とは別に、セッションログの文字色
         // #c166f3 を使う。画像は黒背景の正方形バストアップで、
-        // 背景の黒は透過化せずそのまま使う
-        { name: "小泉 撫子", kana: "こいずみ なでしこ", occ: "サラリーマン", sex: "女", color: "#c166f3",
-          img: "assets/portrait-nadeshiko.png", alt: "小泉 撫子の立ち絵。黒髪で、白いブラウスに黒いリボンを着けている。", flowerId: "fl129" },
+        // 背景の黒は透過化せずそのまま使う。職業と誕生花は
+        // 2026-12-13に本人の指示で撫子独自のものへ変更した
+        // （職業は「令嬢」、誕生花は flowerId で花しらべの撫子
+        // （fl134）と結ぶ。大和本人の職業・キンギョソウは変更なし）
+        { name: "小泉 撫子", kana: "こいずみ なでしこ", occ: "令嬢", sex: "女", color: "#c166f3",
+          img: "assets/portrait-nadeshiko.png", alt: "小泉 撫子の立ち絵。黒髪で、白いブラウスに黒いリボンを着けている。", flowerId: "fl134" },
         // 名前だけが分かっていて、プロフィールの詳細情報がない人たち。
         // 一覧・検索・花しらべの人数には数えず、つながりからのみ開ける
         { name: "芙蓉" },
